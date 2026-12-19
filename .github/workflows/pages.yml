@@ -38,8 +38,20 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      - name: Make sure www/index.html exists
+        run: |
+          cd "$APPDIR"
+          mkdir -p www
+          if [ ! -f www/index.html ] && [ -f index.html ]; then cp index.html www/index.html; fi
+          if [ ! -f www/index.html ]; then echo "index.html not found"; exit 1; fi
+          if [ ! -f capacitor.config.json ]; then
+            echo '{"appId":"com.dayfill.app","appName":"Day Fill","webDir":"www","server":{"androidScheme":"https"}}' > capacitor.config.json
+          fi
+
       - name: Bundle fonts for offline use (optional)
-        run: cd "$APPDIR" && python3 scripts/fonts.py
+        run: |
+          cd "$APPDIR"
+          if [ -f scripts/fonts.py ]; then python3 scripts/fonts.py || true; else echo "fonts.py not found, skipping"; fi
 
       - name: Install and add Android platform
         run: |
